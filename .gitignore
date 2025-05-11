@@ -4,3 +4,5 @@ api/__pycache__/*.pyc
 */migrations
 PREPARE_predictions_opw/__pycache__/*.pyc
 db.sqlite3
+media/plpData/18_18.zip
+media/*
