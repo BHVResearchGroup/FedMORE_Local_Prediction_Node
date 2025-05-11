@@ -1,0 +1,6 @@
+.env
+api/urls.py
+api/__pycache__/*.pyc
+*/migrations
+PREPARE_predictions_opw/__pycache__/*.pyc
+db.sqlite3
