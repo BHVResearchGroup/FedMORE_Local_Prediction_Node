@@ -37,11 +37,13 @@ def get_patient_covariates(self, zip_file):
     print(f"executing extarct features: \n {docker_command}")
     
     exec_log = container.exec_run(docker_command, stdout=True, stderr=True)
-
-    while not os.path.exists(os.path.join(dest_path,'features.zip')):
-        print("File not found, waiting...")
-        print(f'{exec_log}')
-        time.sleep(1)  # Check every second
-    
-
+    timeout = 120 # define timeout in seconds
+    elapsed = 0
+    while elapsed < timeout:
+        if os.path.isfile(os.path.join(dest_path, "features.zip")):
+            break
+        time.sleep(1)
+        elapsed += 1
+    if elapsed >= timeout:
+        return {"error": "Timeout waiting for evaluation CSVs", "stdout": exec_log}
     return {"download_url":f"/api/tasks/{self.request.id}/download-results"}
