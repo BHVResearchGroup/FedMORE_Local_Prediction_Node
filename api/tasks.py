@@ -45,5 +45,5 @@ def get_patient_covariates(self, zip_file):
         time.sleep(1)
         elapsed += 1
     if elapsed >= timeout:
-        return {"error": "Timeout waiting for evaluation CSVs", "stdout": exec_log}
+        return {"error": "Timeout waiting for features.zip", "stdout": exec_log}
     return {"download_url":f"/api/tasks/{self.request.id}/download-results"}
