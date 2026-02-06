@@ -28,8 +28,8 @@ SECRET_KEY = 'django-insecure-39xo-!3=_#vx=6r8h!mmbyu4t&0$p$*ti!$m*+w8sw5ane-@t1
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+my_list = os.getenv("ALLOWED_HOSTS", "").split(",")
+ALLOWED_HOSTS = [item.strip() for item in my_list if item]
 
 # Application definition
 

@@ -1,0 +1,83 @@
+version: '3'
+
+services:
+  web:
+    image: valepopoulos/prediction_opw:v1
+    container_name: prediction_opw
+    command: bash -c "python manage.py makemigrations && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - prepare_prediction_media:/app/media
+    expose:
+      - "8000"
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - backend
+
+  db: 
+    image: postgres:14-alpine
+    restart: always
+    volumes:
+      - prepare_middleware_postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    networks:
+      - backend
+
+  nginx:
+    image: valepopoulos/prepare_predictions_opw_nginx:v1
+    restart: always
+    ports:
+      - "8091:443"
+      - "8092:80"
+    depends_on:
+      - web
+    networks:
+      - backend
+
+  redis:
+    image: redis:latest
+    restart: unless-stopped
+    expose:
+      - "6379"
+    networks:
+      - backend
+
+  celery:
+    image: valepopoulos/prediction_opw:v1
+    container_name: prediction_opw_worker
+    command: celery -A PREPARE_predictions_opw worker --loglevel=info
+    volumes:
+      - prepare_prediction_media:/app/media
+      - celery_data:/app/celery_logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    networks:
+      - backend
+
+  hades:
+    container_name: opw-hades
+    image: ohdsi/broadsea-hades:4.2.1
+    platform: "linux/amd64"
+    volumes:
+      - opw_prediction_rstudio-home-data:/home
+      - prepare_prediction_media:/home/ohdsi/media
+      - opw_prediction_rstudio-tmp-data:/tmp
+    networks:
+      - backend
+
+volumes:
+  prepare_middleware_postgres_data:
+  prepare_prediction_media:
+  celery_data:
+  opw_prediction_rstudio-home-data:
+  opw_prediction_rstudio-tmp-data:
+
+networks:
+  backend:
