@@ -135,6 +135,7 @@ CDM_DB_HOST=os.getenv('CDM_DB_HOST')
 CDM_DB_USER=os.getenv('CDM_DB_USER')
 CDM_DB_PASSWORD=os.getenv('CDM_DB_PASSWORD')
 CDM_DB_PORT=os.getenv('CDM_DB_PORT')
+CDM_SCHEMA=os.getenv('CDM_SCHEMA')
 
 CELERY_BROKER_URL = 'redis://redis:6379/0'
 CELERY_RESULT_BACKEND = 'redis://redis:6379/0'  # URL of the Redis result backend

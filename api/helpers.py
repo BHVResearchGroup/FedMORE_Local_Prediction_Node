@@ -1,4 +1,4 @@
-from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT       , CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD
+from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT       , CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD,CDM_SCHEMA
 import os
 
 def save_plp_zip(zip_file,model_pk):
@@ -37,8 +37,17 @@ def update_db_credentials_to_r_script(file_path):
         f"user <- '{CDM_DB_USER}'\n",
         f"pwd <- '{CDM_DB_PASSWORD}'\n"
         f"port <- {CDM_DB_PORT}\n"
+        f"cdm_schema <- '{CDM_SCHEMA}'\n"
         f"setwd('/home/ohdsi/media/task/{task_id}')\n"
     ]
+    for idx, line in enumerate(lines):
+        if '# DOWN TO HERE\n' in line:
+            lines[idx] = """
+databaseDetails$cdmDatabaseSchema<-cdm_schema
+databaseDetails$cohortDatabaseSchema<-cdm_schema
+databaseDetails$tempEmulationSchema<-NULL
+databaseDetails$outcomeDatabaseSchema<-cdm_schema\n\n"""
+    updated_lines = db_credentials + lines
     
     updated_lines = db_credentials + lines
     with open(os.path.join(file_path,'extract_features.R'), 'w', encoding='utf-8') as f:
