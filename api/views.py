@@ -1,4 +1,4 @@
-from rest_framework.decorators import api_view,permission_classes
+from rest_framework.decorators import permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status, viewsets
@@ -9,15 +9,9 @@ from django.http import FileResponse
 from .tasks import get_patient_covariates
 from celery.result import AsyncResult
 
+
 @permission_classes({AllowAny})
 class GenerateCovariateValuesViewSet(viewsets.ViewSet):
-    """
-    Example empty viewset demonstrating the standard
-    actions that will be handled by a router class.
-
-    If you're using format suffixes, make sure to also include
-    the `format=None` keyword argument for each action.
-    """
 
     def get_covariates(self, request):
         patient_id = request.POST.get('patient_id')
@@ -41,7 +35,7 @@ class GenerateCovariateValuesViewSet(viewsets.ViewSet):
             return Response(results, status=status.HTTP_400_BAD_REQUEST)
 
 
-    def get_task_status(self, request,task_id):
+    def get_task_status(self, request, task_id):
         task = AsyncResult(task_id)
         if task.state == 'PENDING':
             return Response({'status': 'pending'})
@@ -53,7 +47,7 @@ class GenerateCovariateValuesViewSet(viewsets.ViewSet):
             return Response({'status': 'failed'})
         
         
-    def download_plp_data(self, request, task_id,):
+    def download_plp_data(self, request, task_id):
         features_zip_path = os.path.join(MEDIA_ROOT,'task',task_id,'features.zip')
         response = FileResponse(open(features_zip_path, 'rb'), as_attachment=True, filename='features.zip')
         return response

@@ -1,8 +1,8 @@
-from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT       , CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD,CDM_SCHEMA
+from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT, CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD, CDM_SCHEMA
 import os
 
-def save_plp_zip(zip_file,model_pk):
 
+def save_plp_zip(zip_file,model_pk):
     upload_directory = os.path.join(MEDIA_ROOT, 'plpData') 
     if not os.path.exists(upload_directory):
         os.makedirs(upload_directory)

@@ -1,13 +1,8 @@
 from celery import shared_task
-from django.core.files.storage import default_storage
-import os
-import time 
-import zipfile
+import os, time, zipfile
 from .helpers import update_db_credentials_to_r_script
 from PREPARE_predictions_opw.settings import MEDIA_ROOT
-import shutil
 import docker
-import json
 
 socket_path = 'unix:///var/run/docker.sock'
 
