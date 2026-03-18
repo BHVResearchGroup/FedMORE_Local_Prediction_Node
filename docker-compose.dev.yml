@@ -36,6 +36,12 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - prepare-opw-api-net
+    logging: # set limit for log files to prevent disk space issues
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+
 
   nginx:
     image: nginx:1.28.2-alpine3.23
@@ -84,6 +90,11 @@ services:
       # - celery_data:/app/celery_logs
     networks:
       - prepare-opw-api-net
+    logging: # set limit for log files to prevent disk space issues
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
 
   hades:
     image: ohdsi/broadsea-hades:4.2.1
