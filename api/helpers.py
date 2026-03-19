@@ -1,35 +1,33 @@
-from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT       , CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD,CDM_SCHEMA
-import os
+from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT, CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD, CDM_SCHEMA
+import os, logging
 
-def save_plp_zip(zip_file,model_pk):
+logger = logging.getLogger(__name__)
 
+def save_plp_zip(zip_file, patient_id):
     upload_directory = os.path.join(MEDIA_ROOT, 'plpData') 
-    if not os.path.exists(upload_directory):
-        os.makedirs(upload_directory)
+    os.makedirs(upload_directory, exist_ok=True)
 
-    file_path = os.path.join(upload_directory, f'{model_pk}_18.zip')
+    zip_path = os.path.join(upload_directory, f'plpData_{patient_id}.zip')
+    
+    # Overwrite if exists
+    if os.path.exists(zip_path):
+        os.remove(zip_path)
 
-    if os.path.exists(file_path):
-        os.remove(file_path)
+    try:
+        with open(zip_path, 'wb') as destination:
+            for chunk in zip_file.chunks():
+                destination.write(chunk)
+    except Exception as e:
+        return {'error': f"Failed to save zip file: {str(e)}"}
 
-    with open(file_path, 'wb') as destination:
-        for chunk in zip_file.chunks():
-            destination.write(chunk)
-
-    return {'message': 'File saved successfully', 'file_path': file_path}
+    logger.info(f"File saved successfully at {zip_path}")
+    return {'message': 'PLP data saved successfully', 'file_path': zip_path}
 
 
 def update_db_credentials_to_r_script(file_path):
-    """
-    Updates the number in 'patient_id <- c(...)' to new_id.
-
-    Args:
-        file_path (str): Path to the R script file.
-        new_id (int): The new patient ID value to set.
-    """
-
-    with open(os.path.join(file_path,'extract_features.R'), 'r', encoding='utf-8') as f:
+    with open(file_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
+
     task_id = file_path.split('/app/media/task/')[-1]
     db_credentials = [
         f"dbms <- '{CDM_DB_DBMS_TYPE}'\n",
@@ -50,5 +48,5 @@ databaseDetails$outcomeDatabaseSchema<-cdm_schema\n\n"""
     updated_lines = db_credentials + lines
     
     updated_lines = db_credentials + lines
-    with open(os.path.join(file_path,'extract_features.R'), 'w', encoding='utf-8') as f:
+    with open(file_path, 'w', encoding='utf-8') as f:
         f.writelines(updated_lines)

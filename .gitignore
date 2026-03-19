@@ -1,8 +1,10 @@
+*.pyc
+*/__pycache__/
 .env
-api/urls.py
-api/__pycache__/*.pyc
-*/migrations
-PREPARE_predictions_opw/__pycache__/*.pyc
+!.env.example
+migrations
 db.sqlite3
-media/plpData/18_18.zip
+*.ipynb
 media/*
+staticfiles
+staticfiles/*

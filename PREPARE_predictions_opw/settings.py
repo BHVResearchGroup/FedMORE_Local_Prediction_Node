@@ -11,28 +11,25 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
-from dotenv import load_dotenv
 import os 
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-load_dotenv(BASE_DIR / ".env")
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
-
+# =====================
+# CORE SETTINGS
+# =====================
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-39xo-!3=_#vx=6r8h!mmbyu4t&0$p$*ti!$m*+w8sw5ane-@t1'
-
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("true", "1", "yes")
 
-my_list = os.getenv("ALLOWED_HOSTS", "").split(",")
-ALLOWED_HOSTS = [item.strip() for item in my_list if item]
+allowed_hosts = os.getenv('DJANGO_ALLOWED_HOSTS', "").split(',')
+ALLOWED_HOSTS = [host.strip() for host in allowed_hosts if host.strip()]
 
-# Application definition
-
+# =====================
+# APPLICATIONS
+# =====================
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -40,8 +37,15 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Third-party apps
+    'rest_framework',
+    # Local apps
+    'api.apps.ApiConfig',
 ]
 
+# =====================
+# MIDDLEWARE
+# =====================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -52,12 +56,42 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'PREPARE_predictions_opw.urls'
+# =====================
+# Cookies -  
+# PROXY / SECURITY
+# =====================
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SECURE = not DEBUG
+CSRF_TRUSTED_ORIGINS = [
+    f"http://localhost:{os.getenv('SERVER_PORT')}",
+    f"http://127.0.0.1:{os.getenv('SERVER_PORT')}",
+] if DEBUG else [
+    f"https://{os.getenv('DOMAIN_NAME')}",
+]
 
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = not DEBUG
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True # This may be need to be set to False if wrong conf in Apache
+    USE_X_FORWARDED_HOST = True
+
+# =====================
+# URLS / WSGI
+# =====================
+ROOT_URLCONF = 'PREPARE_predictions_opw.urls'
+WSGI_APPLICATION = 'PREPARE_predictions_opw.wsgi.application'
+
+# =====================
+# TEMPLATES
+# =====================
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -70,19 +104,15 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'PREPARE_predictions_opw.wsgi.application'
-
-
-# Database
-# https://docs.djangoproject.com/en/4.2/ref/settings/#databases
-
+# =====================
+# DATABASE
+# =====================
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
@@ -102,34 +132,81 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# =====================
+# STATIC & MEDIA
+# =====================
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Internationalization
-# https://docs.djangoproject.com/en/4.2/topics/i18n/
-
-LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
-
-USE_I18N = True
-
-USE_TZ = True
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/4.2/howto/static-files/
+STATICFILES_FINDERS = [
+    "django.contrib.staticfiles.finders.FileSystemFinder",
+    "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+]
 
-STATIC_URL = 'static/'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
+# =====================
+# REST Framework
+# ===================== 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        # 'rest_framework.authentication.BasicAuthentication',
+        # 'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.AllowAny',
+    ],
+}
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# =====================
+# LOGGING
+# =====================
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,  # Keep default Django loggers
+    "formatters": {
+        "verbose": {
+            "format": "[{levelname}] {asctime} {name}: {message}",
+            "style": "{",
+        },
+        "simple": {
+            "format": "[{levelname}] {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "WARNING",  # Root logs WARNING+ by default
+    },
+    "loggers": {
+        # Django internal logs
+        "django": {
+            "handlers": ["console"],
+            "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
+            "propagate": False,
+        },
+        # Explicitly your project
+        "api": {
+            "handlers": ["console"],
+            "level": "DEBUG",  # Show debug/info/warnings
+            "propagate": False,
+        },
+    },
+}
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
-# URL to access media files
-MEDIA_URL = '/media/'
-
+# =====================
+# OTHER SERVICES / CREDENTIALS
+# =====================
 CDM_DB_DBMS_TYPE=os.getenv('CDM_DB_DBMS_TYPE')
 CDM_DB_HOST=os.getenv('CDM_DB_HOST') 
 CDM_DB_USER=os.getenv('CDM_DB_USER')
@@ -142,3 +219,15 @@ CELERY_RESULT_BACKEND = 'redis://redis:6379/0'  # URL of the Redis result backen
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
+
+# =====================
+# I18N
+# =====================
+LANGUAGE_CODE = 'en-us'
+TIME_ZONE = 'UTC'
+USE_I18N = True
+USE_TZ = True
+
+# Default primary key field type
+# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
