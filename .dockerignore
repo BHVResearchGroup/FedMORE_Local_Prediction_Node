@@ -64,3 +64,5 @@ Dockerfile*
 
 # Documentation files
 documentation/
+# Deployment files
+deployment/
