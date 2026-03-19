@@ -10,7 +10,7 @@ socket_path = 'unix:///var/run/docker.sock'
 client = docker.DockerClient(base_url=socket_path)
 
 # Replace with your container name or ID
-container = client.containers.get("opw-hades")
+container = client.containers.get("prepare_opw_api_hades")
 
 
 @shared_task(bind=True)

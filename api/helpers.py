@@ -41,10 +41,10 @@ def update_db_credentials_to_r_script(file_path):
     for idx, line in enumerate(lines):
         if '# DOWN TO HERE\n' in line:
             lines[idx] = """
-                        databaseDetails$cdmDatabaseSchema<-cdm_schema
-                        databaseDetails$cohortDatabaseSchema<-cdm_schema
-                        databaseDetails$tempEmulationSchema<-NULL
-                        databaseDetails$outcomeDatabaseSchema<-cdm_schema\n\n"""
+databaseDetails$cdmDatabaseSchema<-cdm_schema
+databaseDetails$cohortDatabaseSchema<-cdm_schema
+databaseDetails$tempEmulationSchema<-NULL
+databaseDetails$outcomeDatabaseSchema<-cdm_schema\n\n"""
     updated_lines = db_credentials + lines
     
     updated_lines = db_credentials + lines

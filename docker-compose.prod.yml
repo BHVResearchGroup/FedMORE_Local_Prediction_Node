@@ -1,0 +1,116 @@
+networks:
+  prepare-opw-api-net:
+    name: prepare-opw-api-net
+    driver: bridge
+
+services:
+  web:
+    image: health.bhv.iti.gr/prepare_opw_api_web:${APP_VERSION}-prod
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: prepare_opw_api_web
+    restart: always
+    entrypoint: ["/app/entrypoint.prod.sh"]
+    command: ["web"]
+    env_file:
+      - .env
+    expose:
+      - "8000"
+    depends_on:
+      - redis
+    volumes:
+      - static_volume:/app/staticfiles   # Django will write collectstatic here
+      - media_volume:/app/media        # Django will write uploaded media here
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - prepare-opw-api-net
+    logging: # set limit for log files to prevent disk space issues
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  nginx:
+    image: health.bhv.iti.gr/prepare_opw_api_nginx:${APP_VERSION}-prod
+    build: 
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: prepare_opw_api_nginx
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${SERVER_PORT_SSL}:443"
+      - "${SERVER_PORT}:80"
+    depends_on:
+      - web
+    volumes:
+      - static_volume:/app/staticfiles:ro
+      - media_volume:/app/media:ro
+    networks:
+      - prepare-opw-api-net
+
+  redis:
+    image: redis:8.6.0
+    container_name: prepare_opw_api_redis
+    restart: always
+    expose:
+    - "6379"
+    networks:
+      - prepare-opw-api-net
+
+  celery:
+    image: health.bhv.iti.gr/prepare_opw_api_celery:${APP_VERSION}-prod
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: prepare_opw_api_celery
+    restart: always
+    entrypoint: ["/app/entrypoint.prod.sh"]
+    command: ['celery']
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - web
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - static_volume:/app/staticfiles   # Celery will write collectstatic here
+      - media_volume:/app/media        # Celery will write uploaded media here
+    networks:
+      - prepare-opw-api-net
+    logging: # set limit for log files to prevent disk space issues
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  hades:
+    image: ohdsi/broadsea-hades:4.2.1
+    container_name: prepare_opw_api_hades
+    platform: "linux/amd64"
+    restart: always
+    expose:
+      - "8787"
+      - "6811"
+    volumes:
+      - rstudio-home-data:/home
+      - media_volume:/home/ohdsi/media
+      - rstudio-tmp-data:/tmp
+    networks:
+      - prepare-opw-api-net
+
+volumes:
+  rstudio-home-data:
+    name: prepare_opw_api_rstudio_home_data
+    driver: local
+  rstudio-tmp-data:
+    name: prepare_opw_api_rstudio_tmp_data
+    driver: local
+  static_volume:
+    name: prepare_opw_api_static_volume
+    driver: local
+  media_volume:
+    name: prepare_opw_api_media_volume
+    driver: local

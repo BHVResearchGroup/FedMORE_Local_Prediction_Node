@@ -66,8 +66,6 @@ CSRF_COOKIE_SECURE = not DEBUG
 CSRF_TRUSTED_ORIGINS = [
     f"http://localhost:{os.getenv('SERVER_PORT')}",
     f"http://127.0.0.1:{os.getenv('SERVER_PORT')}",
-    f"http://{os.getenv('SERVER_IP')}:{os.getenv('SERVER_PORT')}",
-    f"https://{os.getenv('DOMAIN_NAME')}",
 ] if DEBUG else [
     f"https://{os.getenv('DOMAIN_NAME')}",
 ]
@@ -116,17 +114,6 @@ DATABASES = {
     }
 }
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': os.getenv('DB_ENGINE', default='django.db.backends.postgresql'),
-#         'NAME': os.getenv('DB_NAME'),
-#         'USER': os.getenv('DB_USER'),
-#         'PASSWORD': os.getenv('DB_PASSWORD'),
-#         'HOST': os.getenv('DB_HOST', default='pgdb'),
-#         'PORT': os.getenv('DB_PORT', default='5432'),
-#     }
-# }
-
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
 
@@ -171,7 +158,6 @@ REST_FRAMEWORK = {
         # 'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        # 'rest_framework.permissions.IsAuthenticated',
         'rest_framework.permissions.AllowAny',
     ],
 }
