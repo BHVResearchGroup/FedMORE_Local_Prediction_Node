@@ -40,7 +40,7 @@ def get_patient_covariates(self, zip_path):
 
     # 2. Update R script with DB credentials
     r_script_path = os.path.join(dest_path, 'extract_features.R') 
-    update_db_credentials_to_r_script(r_script_path)
+    update_db_credentials_to_r_script(r_script_path, task_id)
 
     # 3. Execute R script in Docker container
     scrtip_path = f"/home/ohdsi/media/task/{task_id}/extract_features.R"

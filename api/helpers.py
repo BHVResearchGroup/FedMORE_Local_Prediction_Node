@@ -24,11 +24,10 @@ def save_plp_zip(zip_file, patient_id):
     return {'message': 'PLP data saved successfully', 'file_path': zip_path}
 
 
-def update_db_credentials_to_r_script(file_path):
+def update_db_credentials_to_r_script(file_path, task_id):
     with open(file_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
-
-    task_id = file_path.split('/app/media/task/')[-1]
+        
     db_credentials = [
         f"dbms <- '{CDM_DB_DBMS_TYPE}'\n",
         f"server <- '{CDM_DB_HOST}'\n",
