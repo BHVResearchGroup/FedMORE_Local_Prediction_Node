@@ -91,7 +91,7 @@ docker compose down
 
 The REST API endpoints are served locally on port 8092 and are the following
 
-### 1. **`POST /api/retrieve_patient_covariate_values`**
+### 1. POST /api/retrieve_patient_covariate_values
 
 **Purpose**:  
 - Initiates patient-specific covariate extraction by uploading a PLP dataset (`plpData.zip`) along with a `patient_id`. This triggers a background task to extract covariates.
@@ -109,7 +109,7 @@ The REST API endpoints are served locally on port 8092 and are the following
 
 ---
 
-### 2. **`GET /<status_link>`**
+### 2. GET /<status_link>
 
 **Purpose**:  
 - Polls the status of the covariate extraction task using the `status_link` returned by the previous request.
@@ -134,7 +134,7 @@ The REST API endpoints are served locally on port 8092 and are the following
 
 ---
 
-### 3. **`GET /<download_url>`**
+### 3. GET /<download_url>
 
 **Purpose**:  
 - Downloads the extracted covariate features in a ZIP file (`features.zip`) from the URL provided in the successful task response.
