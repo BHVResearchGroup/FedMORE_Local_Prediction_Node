@@ -84,7 +84,7 @@ if not DEBUG:
 # =====================
 ROOT_URLCONF = 'PREPARE_predictions_opw.urls'
 WSGI_APPLICATION = 'PREPARE_predictions_opw.wsgi.application'
-
+# APPEND_SLASH = False  # Disable automatic trailing slash
 # =====================
 # TEMPLATES
 # =====================
