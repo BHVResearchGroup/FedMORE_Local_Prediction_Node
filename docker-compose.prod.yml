@@ -61,10 +61,7 @@ services:
       - fedmore_lpn_net
 
   celery:
-    image: ${DOCKER_REGISTRY_TAG}lpn_celery:${APP_VERSION}-prod
-    build: 
-      context: .
-      dockerfile: Dockerfile
+    image: ${DOCKER_REGISTRY_TAG}lpn_web:${APP_VERSION}-prod   # same image as web, built by the web service
     container_name: ${APP_PREFIX}_celery
     restart: always
     entrypoint: ["/code/entrypoint.prod.sh"]

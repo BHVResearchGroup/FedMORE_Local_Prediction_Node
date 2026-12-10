@@ -55,7 +55,7 @@ services:
       - fedmore_lpn_net
 
   celery:
-    image: ${DOCKER_REGISTRY_TAG}lpn_celery:1.0.0-prod
+    image: ${DOCKER_REGISTRY_TAG}lpn_web:1.0.0-prod   # same image as web
     container_name: ${APP_PREFIX}_celery
     restart: always
     entrypoint: ["/code/entrypoint.prod.sh"]
