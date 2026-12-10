@@ -5,7 +5,7 @@ networks:
 
 services:
   web:
-    image: ${DOCKER_REGISTRY_TAG}lpn_web:1.0.0-prod
+    image: ${DOCKER_REGISTRY_TAG}lpn_web:2.0.0-prod
     container_name: ${APP_PREFIX}_web
     restart: always
     entrypoint: ["/code/entrypoint.prod.sh"]
@@ -29,7 +29,7 @@ services:
         max-file: "2"
 
   nginx:
-    image: ${DOCKER_REGISTRY_TAG}lpn_nginx:1.0.0-prod
+    image: ${DOCKER_REGISTRY_TAG}lpn_nginx:2.0.0-prod
     container_name: ${APP_PREFIX}_nginx
     restart: always
     env_file:
@@ -55,7 +55,7 @@ services:
       - fedmore_lpn_net
 
   celery:
-    image: ${DOCKER_REGISTRY_TAG}lpn_web:1.0.0-prod   # same image as web
+    image: ${DOCKER_REGISTRY_TAG}lpn_web:2.0.0-prod   # same image as web
     container_name: ${APP_PREFIX}_celery
     restart: always
     entrypoint: ["/code/entrypoint.prod.sh"]
