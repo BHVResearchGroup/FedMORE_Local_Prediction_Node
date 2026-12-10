@@ -1,7 +1,7 @@
 from celery import shared_task
 import os, time, zipfile
 from .helpers import update_db_credentials_to_r_script
-from PREPARE_predictions_opw.settings import MEDIA_ROOT
+from FedMORE_Local_Prediction_Node.settings import MEDIA_ROOT
 import docker
 
 socket_path = 'unix:///var/run/docker.sock'
@@ -10,7 +10,7 @@ socket_path = 'unix:///var/run/docker.sock'
 client = docker.DockerClient(base_url=socket_path)
 
 # Replace with your container name or ID
-container = client.containers.get("prepare_opw_api_hades")
+container = client.containers.get(f"{os.getenv('APP_PREFIX', 'fedmore_lpn')}_hades")
 
 
 @shared_task(bind=True)

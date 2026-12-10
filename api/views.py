@@ -3,7 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status, viewsets
 from django.http import FileResponse
-from PREPARE_predictions_opw.settings import MEDIA_ROOT
+from FedMORE_Local_Prediction_Node.settings import MEDIA_ROOT
 from .helpers import save_plp_zip
 from .tasks import get_patient_covariates
 from celery.result import AsyncResult

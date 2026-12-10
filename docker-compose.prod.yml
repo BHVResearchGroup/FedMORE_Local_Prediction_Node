@@ -1,17 +1,17 @@
 networks:
-  prepare-opw-api-net:
-    name: prepare-opw-api-net
+  fedmore_lpn_net:
+    name: ${APP_PREFIX}_net
     driver: bridge
 
 services:
   web:
-    image: health.bhv.iti.gr/prepare_opw_api_web:${APP_VERSION}-prod
+    image: ${DOCKER_REGISTRY_TAG}lpn_web:${APP_VERSION}-prod
     build: 
       context: .
       dockerfile: Dockerfile
-    container_name: prepare_opw_api_web
+    container_name: ${APP_PREFIX}_web
     restart: always
-    entrypoint: ["/app/entrypoint.prod.sh"]
+    entrypoint: ["/code/entrypoint.prod.sh"]
     command: ["web"]
     env_file:
       - .env
@@ -20,11 +20,11 @@ services:
     depends_on:
       - redis
     volumes:
-      - static_volume:/app/staticfiles   # Django will write collectstatic here
-      - media_volume:/app/media        # Django will write uploaded media here
+      - static_volume:/code/staticfiles   # Django will write collectstatic here
+      - media_volume:/code/media        # Django will write uploaded media here
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
     logging: # set limit for log files to prevent disk space issues
       driver: "json-file"
       options:
@@ -32,11 +32,11 @@ services:
         max-file: "2"
 
   nginx:
-    image: health.bhv.iti.gr/prepare_opw_api_nginx:${APP_VERSION}-prod
+    image: ${DOCKER_REGISTRY_TAG}lpn_nginx:${APP_VERSION}-prod
     build: 
       context: ./nginx
       dockerfile: Dockerfile
-    container_name: prepare_opw_api_nginx
+    container_name: ${APP_PREFIX}_nginx
     restart: always
     env_file:
       - .env
@@ -46,28 +46,28 @@ services:
     depends_on:
       - web
     volumes:
-      - static_volume:/app/staticfiles:ro
-      - media_volume:/app/media:ro
+      - static_volume:/code/staticfiles:ro
+      - media_volume:/code/media:ro
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
 
   redis:
     image: redis:8.6.0
-    container_name: prepare_opw_api_redis
+    container_name: ${APP_PREFIX}_redis
     restart: always
     expose:
     - "6379"
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
 
   celery:
-    image: health.bhv.iti.gr/prepare_opw_api_celery:${APP_VERSION}-prod
+    image: ${DOCKER_REGISTRY_TAG}lpn_celery:${APP_VERSION}-prod
     build: 
       context: .
       dockerfile: Dockerfile
-    container_name: prepare_opw_api_celery
+    container_name: ${APP_PREFIX}_celery
     restart: always
-    entrypoint: ["/app/entrypoint.prod.sh"]
+    entrypoint: ["/code/entrypoint.prod.sh"]
     command: ['celery']
     env_file:
       - .env
@@ -76,10 +76,10 @@ services:
       - web
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - static_volume:/app/staticfiles   # Celery will write collectstatic here
-      - media_volume:/app/media        # Celery will write uploaded media here
+      - static_volume:/code/staticfiles   # Celery will write collectstatic here
+      - media_volume:/code/media        # Celery will write uploaded media here
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
     logging: # set limit for log files to prevent disk space issues
       driver: "json-file"
       options:
@@ -88,7 +88,7 @@ services:
 
   hades:
     image: ohdsi/broadsea-hades:4.2.1
-    container_name: prepare_opw_api_hades
+    container_name: ${APP_PREFIX}_hades
     platform: "linux/amd64"
     restart: always
     expose:
@@ -99,18 +99,18 @@ services:
       - media_volume:/home/ohdsi/media
       - rstudio-tmp-data:/tmp
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
 
 volumes:
   rstudio-home-data:
-    name: prepare_opw_api_rstudio_home_data
+    name: ${APP_PREFIX}_rstudio_home_data
     driver: local
   rstudio-tmp-data:
-    name: prepare_opw_api_rstudio_tmp_data
+    name: ${APP_PREFIX}_rstudio_tmp_data
     driver: local
   static_volume:
-    name: prepare_opw_api_static_volume
+    name: ${APP_PREFIX}_static_volume
     driver: local
   media_volume:
-    name: prepare_opw_api_media_volume
+    name: ${APP_PREFIX}_media_volume
     driver: local

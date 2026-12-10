@@ -1,17 +1,17 @@
 networks:
-  prepare-opw-api-net:
-    name: prepare-opw-api-net
+  fedmore_lpn_net:
+    name: ${APP_PREFIX}_net
     driver: bridge
 
 services:
   web:
-    image: prepare_opw_api_web:${APP_VERSION}-dev
+    image: ${APP_PREFIX}_web:${APP_VERSION}-dev
     build: 
       context: .
       dockerfile: Dockerfile
-    container_name: prepare_opw_api_web
+    container_name: ${APP_PREFIX}_web
     restart: always
-    entrypoint: ["/app/entrypoint.dev.sh"]
+    entrypoint: ["/code/entrypoint.dev.sh"]
     command: ["web"]
     env_file:
       - .env
@@ -20,10 +20,10 @@ services:
     depends_on:
       - redis
     volumes:
-      - .:/app
+      - .:/code
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
     logging: # set limit for log files to prevent disk space issues
       driver: "json-file"
       options:
@@ -31,11 +31,11 @@ services:
         max-file: "2"
 
   nginx:
-    image: prepare_opw_api_nginx:${APP_VERSION}-dev
+    image: ${APP_PREFIX}_nginx:${APP_VERSION}-dev
     build: 
       context: ./nginx
       dockerfile: Dockerfile
-    container_name: prepare_opw_api_nginx
+    container_name: ${APP_PREFIX}_nginx
     restart: always
     env_file:
       - .env
@@ -45,28 +45,28 @@ services:
     depends_on:
       - web
     volumes:
-      - ./staticfiles:/app/staticfiles:ro
-      - ./media:/app/media:ro
+      - ./staticfiles:/code/staticfiles:ro
+      - ./media:/code/media:ro
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
 
   redis:
     image: redis:8.6.0
-    container_name: prepare_opw_api_redis
+    container_name: ${APP_PREFIX}_redis
     restart: always
     expose:
     - "6379"
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
 
   celery:
-    image: prepare_opw_api_celery:${APP_VERSION}-dev
+    image: ${APP_PREFIX}_celery:${APP_VERSION}-dev
     build: 
       context: .
       dockerfile: Dockerfile
-    container_name: prepare_opw_api_celery
+    container_name: ${APP_PREFIX}_celery
     restart: always
-    entrypoint: ["/app/entrypoint.dev.sh"]
+    entrypoint: ["/code/entrypoint.dev.sh"]
     command: ['celery']
     env_file:
       - .env
@@ -74,10 +74,10 @@ services:
       - redis
       - web
     volumes:
-      - .:/app
+      - .:/code
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
     logging: # set limit for log files to prevent disk space issues
       driver: "json-file"
       options:
@@ -86,7 +86,7 @@ services:
 
   hades:
     image: ohdsi/broadsea-hades:4.2.1
-    container_name: prepare_opw_api_hades
+    container_name: ${APP_PREFIX}_hades
     platform: "linux/amd64"
     restart: always
     expose:
@@ -97,12 +97,12 @@ services:
       - ./media:/home/ohdsi/media
       - rstudio-tmp-data:/tmp
     networks:
-      - prepare-opw-api-net
+      - fedmore_lpn_net
 
 volumes:
   rstudio-home-data:
-    name: prepare_opw_api_rstudio_home_data
+    name: ${APP_PREFIX}_rstudio_home_data
     driver: local
   rstudio-tmp-data:
-    name: prepare_opw_api_rstudio_tmp_data
+    name: ${APP_PREFIX}_rstudio_tmp_data
     driver: local

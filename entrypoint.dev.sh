@@ -6,7 +6,7 @@ set -e
 # Check the first argument passed to the container
 if [ "$1" = "celery" ]; then
     # If 'celery' is passed, start the Celery worker
-    exec celery -A PREPARE_predictions_opw worker --loglevel=info --concurrency=4
+    exec celery -A FedMORE_Local_Prediction_Node worker --loglevel=info --concurrency=4
 else
     # Run Django commands
     python manage.py makemigrations

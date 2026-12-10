@@ -1,4 +1,4 @@
-from PREPARE_predictions_opw.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT, CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD, CDM_SCHEMA
+from FedMORE_Local_Prediction_Node.settings import MEDIA_ROOT, CDM_DB_USER, CDM_DB_PORT, CDM_DB_DBMS_TYPE, CDM_DB_HOST, CDM_DB_PASSWORD, CDM_SCHEMA
 import os, logging
 
 logger = logging.getLogger(__name__)
