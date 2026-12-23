@@ -207,9 +207,9 @@ If you use FedMORE in your research, please cite:
 
 ```bibtex
 @unpublished{giannios_fedmore,
-  title  = {FedMORE: An MLOps Framework for Model Orchestration, Review, and Execution in Federated Health Data Networks},
+  title  = {FedMORE: A Framework for Machine Learning Model Orchestration, Review, and Execution in Federated Health Data Networks},
   author = {Giannios, Giorgos and others},
-  note   = {Manuscript in preparation}
+  note   = {Manuscript in review}
 }
 ```
 
